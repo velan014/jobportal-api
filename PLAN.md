@@ -1,7 +1,7 @@
 # Job Portal API: PLAN
 
 Goal: REST API for a job portal with roles STUDENT, RECRUITER, ADMIN.
-Stack: Java 17, Spring Boot 3, Spring Security (JWT), Spring Data JPA, PostgreSQL, Flyway, Maven.
+Stack: Java 25, Spring Boot 4, Spring Security (JWT), Spring Data JPA, PostgreSQL, Flyway, Maven.
 
 Source of truth (read before coding any module):
 - docs/requirements.md

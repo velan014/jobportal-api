@@ -1,5 +1,7 @@
 # Job Portal API: RULES
 
+Stack: Java 25, Spring Boot 4.
+
 Architecture
 - Packages are grouped by feature under com.jobportal.
 - Flow is Controller -> Service -> Repository. Controllers hold no business logic.
