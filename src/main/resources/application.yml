@@ -27,3 +27,9 @@ management:
 app:
   cors:
     allowed-origin: ${CORS_ALLOWED_ORIGIN}
+  jwt:
+    secret: ${JWT_SECRET}
+    expiry-seconds: ${JWT_EXPIRY_SECONDS:86400}
+  admin-seed:
+    email: ${ADMIN_SEED_EMAIL:}
+    password: ${ADMIN_SEED_PASSWORD:}

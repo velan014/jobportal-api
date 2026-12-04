@@ -1,6 +1,6 @@
 # Job Portal API: RULES
 
-Stack: Java 25, Spring Boot 4.
+Stack: Java 25, Spring Boot 4.2.0, Spring Security 7, Hibernate 7, Flyway 12, springdoc-openapi 3.x, nimbus-jose-jwt 10.11 (HS256), PostgreSQL (Neon for local dev).
 
 Architecture
 - Packages are grouped by feature under com.jobportal.
@@ -15,10 +15,14 @@ Database
 - Avoid N+1 queries: use fetch joins or projections for list endpoints.
 
 Security
-- Passwords hashed with BCrypt. Never log passwords or tokens.
+- Passwords hashed with BCrypt. Never log passwords, tokens or the JWT secret.
+- Never use placeholders in angle brackets in environment variable examples.
 - JWT secret, database URL and storage keys come from environment variables.
 - Check roles with method or URL rules, and check ownership in the service layer.
 - Public registration accepts only STUDENT and RECRUITER.
+- Login returns the same 401 message for an unknown email and a wrong password.
+- Emails are trimmed and lowercased before every lookup or save.
+- 401 and 403 responses use the ApiError JSON format.
 - Return 404 for resources the caller is not allowed to see, 403 for role violations.
 
 Validation and errors
@@ -34,6 +38,7 @@ Code style
 Testing
 - JUnit 5 and Mockito for services. MockMvc for controllers. Cover business rules:
   duplicate application, closed job, wrong owner, illegal status change.
+- Tests must not need a live database; use mocks or @MockitoBean.
 
 Working style for the agent
 - Work on one module at a time, as listed in PLAN.md.

@@ -1,6 +1,6 @@
 # Job Portal: REST API Specification
 
-Spring Boot, JSON over HTTPS, all endpoints under /api. Entities are never exposed; use DTOs.
+Java 25, Spring Boot 4.2.0, Spring Security 7, Hibernate 7, Flyway 12, springdoc-openapi 3.x, nimbus-jose-jwt 10.11 (HS256), PostgreSQL (Neon for local dev). JSON over HTTPS, all endpoints under /api. Entities are never exposed; use DTOs.
 
 ## Conventions
 - Auth: Authorization: Bearer <JWT>; one access token, 24 hours, no refresh tokens.
@@ -65,3 +65,6 @@ Status codes: 400 validation or malformed request; 401 missing, invalid or expir
 - Apply request: resumeUrl (defaults to the profile resume), coverNote.
 - Status change request: status.
 - Approval request: decision, reason.
+
+## Implementation notes
+- No deviations from the plan so far.

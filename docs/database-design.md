@@ -1,6 +1,6 @@
 # Job Portal: Database Design
 
-PostgreSQL 15+, managed with Flyway. Five tables: users, companies, jobs, applications, saved_jobs.
+PostgreSQL 15+ (Neon for local development), managed with Flyway 12 and Hibernate 7 (`ddl-auto=validate`). Five tables: users, companies, jobs, applications, saved_jobs.
 
 ## Decisions
 - Role is a CHECK-constrained column on users (one role per user); no roles table.
@@ -101,3 +101,8 @@ CREATE INDEX idx_applications_job     ON applications (job_id);
 5. Application status flow: APPLIED to SHORTLISTED to HIRED, or REJECTED at any step. No change after HIRED or REJECTED.
 6. Public job search returns only OPEN jobs.
 7. A blocked user is refused at login.
+
+## Implementation notes
+- Initial `ADMIN` user is seeded in code by `AdminSeeder` from `ADMIN_SEED_EMAIL` and `ADMIN_SEED_PASSWORD` (only when no admin exists) instead of a Flyway V2 migration.
+- `JwtAuthFilter` also rejects already-issued tokens with `403` when `is_blocked = true` and `401` when the user no longer exists.
+- `V1__init.sql` matches the schema above with no deviations.
