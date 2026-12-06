@@ -69,3 +69,4 @@ Status codes: 400 validation or malformed request; 401 missing, invalid or expir
 ## Implementation notes
 - Public job search (`GET /api/jobs`) also hides jobs whose deadline is before today (`Asia/Kolkata`).
 - `applicantCount` on `GET /api/recruiter/jobs` is deferred to module 8 (until the `Application` entity is added).
+- Approving a job via `PATCH /api/admin/jobs/{id}/approval` when its deadline has already passed (`deadline < today` in `Asia/Kolkata`) returns `409 Conflict` and leaves the job `PENDING`.

@@ -14,7 +14,7 @@ Build order (one module per session, commit after each):
 3. [DONE] User profile
 4. [DONE] Company profile
 5. [DONE] Jobs: CRUD, search with filters and paging, PENDING status
-6. [TODO] Admin approval of jobs
+6. [DONE] Admin approval of jobs
 7. [TODO] File upload (resume PDF to cloud storage)
 8. [TODO] Applications: apply, my applications, applicants, status change; add applicantCount to GET /api/recruiter/jobs
 9. [TODO] Admin users and stats
