@@ -13,10 +13,10 @@ Build order (one module per session, commit after each):
 2. [DONE] Security and auth: register, login, JWT filter, role checks, admin seed in code by AdminSeeder from ADMIN_SEED_EMAIL and ADMIN_SEED_PASSWORD (no Flyway V2 migration)
 3. [DONE] User profile
 4. [DONE] Company profile
-5. [TODO] Jobs: CRUD, search with filters and paging, PENDING status
+5. [DONE] Jobs: CRUD, search with filters and paging, PENDING status
 6. [TODO] Admin approval of jobs
 7. [TODO] File upload (resume PDF to cloud storage)
-8. [TODO] Applications: apply, my applications, applicants, status change
+8. [TODO] Applications: apply, my applications, applicants, status change; add applicantCount to GET /api/recruiter/jobs
 9. [TODO] Admin users and stats
 10. [TODO] Saved jobs (nice to have)
 11. [TODO] Tests, Swagger, Dockerfile, CI

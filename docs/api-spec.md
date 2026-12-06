@@ -67,4 +67,5 @@ Status codes: 400 validation or malformed request; 401 missing, invalid or expir
 - Approval request: decision, reason.
 
 ## Implementation notes
-- No deviations from the plan so far.
+- Public job search (`GET /api/jobs`) also hides jobs whose deadline is before today (`Asia/Kolkata`).
+- `applicantCount` on `GET /api/recruiter/jobs` is deferred to module 8 (until the `Application` entity is added).

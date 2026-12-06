@@ -39,6 +39,13 @@ public class Company {
     @JoinColumn(name = "recruiter_id", nullable = false, unique = true)
     private User recruiter;
 
+    @Column(name = "recruiter_id", insertable = false, updatable = false)
+    private Long recruiterId;
+
+    public Long getRecruiterId() {
+        return recruiterId != null ? recruiterId : (recruiter != null ? recruiter.getId() : null);
+    }
+
     @Column(nullable = false, length = 150)
     private String name;
 

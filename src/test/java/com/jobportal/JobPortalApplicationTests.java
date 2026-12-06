@@ -1,6 +1,7 @@
 package com.jobportal;
 
 import com.jobportal.company.CompanyRepository;
+import com.jobportal.job.JobRepository;
 import com.jobportal.user.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -25,6 +26,9 @@ class JobPortalApplicationTests {
 
     @MockitoBean
     private CompanyRepository companyRepository;
+
+    @MockitoBean
+    private JobRepository jobRepository;
 
     @Test
     void contextLoads() {

@@ -12,6 +12,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.List;
 
@@ -39,7 +40,23 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BadRequestException.class)
     public ResponseEntity<ApiError> handleBadRequest(BadRequestException ex, HttpServletRequest request) {
+        if (ex.getFieldErrors() != null && !ex.getFieldErrors().isEmpty()) {
+            ApiError body = ApiError.ofValidation(ex.getMessage(), request.getRequestURI(), ex.getFieldErrors());
+            return ResponseEntity.badRequest().body(body);
+        }
         return buildError(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiError> handleTypeMismatch(
+            MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
+        String field = ex.getName();
+        ApiError body = ApiError.ofValidation(
+                "Validation failed",
+                request.getRequestURI(),
+                List.of(new ApiError.FieldError(field, "invalid value"))
+        );
+        return ResponseEntity.badRequest().body(body);
     }
 
     @ExceptionHandler(AuthenticationException.class)

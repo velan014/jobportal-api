@@ -7,6 +7,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -54,7 +55,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         String token = header.substring(BEARER_PREFIX.length()).trim();
         if (token.isEmpty()) {
-            rejectUnauthorized(request, response);
+            handleInvalidOrMissingUserToken(request, response, filterChain);
             return;
         }
 
@@ -63,12 +64,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             JwtService.JwtClaims claims = jwtService.parseAndValidate(token);
             user = userRepository.findById(claims.userId()).orElse(null);
         } catch (RuntimeException ex) {
-            rejectUnauthorized(request, response);
+            handleInvalidOrMissingUserToken(request, response, filterChain);
             return;
         }
 
         if (user == null) {
-            rejectUnauthorized(request, response);
+            handleInvalidOrMissingUserToken(request, response, filterChain);
             return;
         }
 
@@ -88,6 +89,32 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
         filterChain.doFilter(request, response);
+    }
+
+    private void handleInvalidOrMissingUserToken(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain filterChain) throws ServletException, IOException {
+        if (isPublicJobGetRequest(request)) {
+            SecurityContextHolder.clearContext();
+            filterChain.doFilter(request, response);
+            return;
+        }
+        rejectUnauthorized(request, response);
+    }
+
+    private boolean isPublicJobGetRequest(HttpServletRequest request) {
+        if (!HttpMethod.GET.matches(request.getMethod())) {
+            return false;
+        }
+        String path = request.getRequestURI();
+        if ("/api/jobs".equals(path)) {
+            return true;
+        }
+        if (path.startsWith("/api/jobs/") && path.length() > "/api/jobs/".length()) {
+            return path.indexOf('/', "/api/jobs/".length()) == -1;
+        }
+        return false;
     }
 
     private void rejectUnauthorized(HttpServletRequest request, HttpServletResponse response) throws IOException {
