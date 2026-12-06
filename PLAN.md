@@ -12,7 +12,7 @@ Build order (one module per session, commit after each):
 1. [DONE] Project setup, config, GlobalExceptionHandler, ApiError, Flyway V1
 2. [DONE] Security and auth: register, login, JWT filter, role checks, admin seed in code by AdminSeeder from ADMIN_SEED_EMAIL and ADMIN_SEED_PASSWORD (no Flyway V2 migration)
 3. [DONE] User profile
-4. [TODO] Company profile
+4. [DONE] Company profile
 5. [TODO] Jobs: CRUD, search with filters and paging, PENDING status
 6. [TODO] Admin approval of jobs
 7. [TODO] File upload (resume PDF to cloud storage)
