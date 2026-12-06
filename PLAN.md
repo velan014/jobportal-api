@@ -1,7 +1,7 @@
 # Job Portal API: PLAN
 
 Goal: REST API for a job portal with roles STUDENT, RECRUITER, ADMIN.
-Stack: Java 25, Spring Boot 4.2.0, Spring Security 7, Hibernate 7, Flyway 12, springdoc-openapi 3.x, nimbus-jose-jwt 10.11 (HS256), PostgreSQL (Neon for local dev), Maven.
+Stack: Java 25, Spring Boot 4.2.0, Spring Security 7, Hibernate 7, Flyway 12, springdoc-openapi 3.x, nimbus-jose-jwt 10.11 (HS256), PostgreSQL (Supabase via the Session pooler, port 5432, for local dev), Maven.
 
 Source of truth (read before coding any module):
 - docs/requirements.md

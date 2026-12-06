@@ -1,6 +1,6 @@
 # Job Portal: Database Design
 
-PostgreSQL 15+ (Neon for local development), managed with Flyway 12 and Hibernate 7 (`ddl-auto=validate`). Five tables: users, companies, jobs, applications, saved_jobs.
+PostgreSQL 15+ (Supabase via the Session pooler, port 5432, for local development), managed with Flyway 12 and Hibernate 7 (`ddl-auto=validate`). Five tables: users, companies, jobs, applications, saved_jobs.
 
 ## Decisions
 - Role is a CHECK-constrained column on users (one role per user); no roles table.

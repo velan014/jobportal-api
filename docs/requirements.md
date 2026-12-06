@@ -2,7 +2,7 @@
 
 Status: Phase 3 in progress: modules 1 to 3 done.
 
-Version 0.2. Stack: React, Java 25, Spring Boot 4.2.0, Spring Security 7, Hibernate 7, Flyway 12, springdoc-openapi 3.x, nimbus-jose-jwt 10.11 (HS256), PostgreSQL (Neon for local dev).
+Version 0.2. Stack: React, Java 25, Spring Boot 4.2.0, Spring Security 7, Hibernate 7, Flyway 12, springdoc-openapi 3.x, nimbus-jose-jwt 10.11 (HS256), PostgreSQL (Supabase via the Session pooler, port 5432, for local dev).
 
 ## 1. Purpose and scope
 A web application where recruiters post jobs and students search for jobs, apply with a resume, and track their application status. An admin approves new jobs and moderates users.
@@ -87,7 +87,7 @@ A user has exactly one role, chosen at registration (Student or Recruiter). Admi
 | Maintainability | Layered architecture, DTOs, Flyway migrations, feature-based packages |
 | Documentation | Swagger/OpenAPI, README with architecture and setup |
 | Testing | JUnit and Mockito for services, Postman collection for APIs |
-| Deployment | Vercel (web), Render (API), Neon (PostgreSQL), Supabase Storage or Cloudinary (files) |
+| Deployment | Vercel (web), Render (API), Supabase (PostgreSQL via the Session pooler, port 5432), Supabase Storage or Cloudinary (files) |
 
 ## 7. Assumptions and risks
 - This backend serves the Job Portal only; the Expense Tracker gets its own service and database.

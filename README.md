@@ -2,20 +2,20 @@
 
 Backend REST API for the Job Portal, built with Java 25, Spring Boot 4.2.0, Spring Security 7, Hibernate 7, Flyway 12, springdoc-openapi 3.x, and nimbus-jose-jwt 10.11 (HS256).
 
-Local development database: PostgreSQL on Neon.
+Local development database: PostgreSQL on Supabase (via the Session pooler, port 5432).
 
 ## Prerequisites
 
 - Java 25 (JDK 25)
 - Maven 3.9+
-- PostgreSQL 15+ (Neon for local development)
+- PostgreSQL 15+ (Supabase via the Session pooler, port 5432, for local development)
 
 ## Environment variables
 
 | Variable | Description |
 |---|---|
-| `DB_URL` | JDBC connection URL for the PostgreSQL database (for example, Neon). |
-| `DB_USERNAME` | PostgreSQL database username. |
+| `DB_URL` | JDBC connection URL for the PostgreSQL database (for example, Supabase via the Session pooler, port 5432). |
+| `DB_USERNAME` | PostgreSQL database username (for example, `postgres.PROJECTREF` for Supabase Session pooler). |
 | `DB_PASSWORD` | PostgreSQL database password. |
 | `CORS_ALLOWED_ORIGIN` | Allowed frontend origin for CORS requests. |
 | `JWT_SECRET` | HS256 signing secret; must be at least 32 UTF-8 bytes. |
@@ -25,13 +25,13 @@ Local development database: PostgreSQL on Neon.
 
 ## Setup and Run (Windows PowerShell)
 
-1. Provision a PostgreSQL database on Neon (or local PostgreSQL).
+1. Provision a PostgreSQL database on Supabase (using the Session pooler, port 5432).
 
 2. Set the required environment variables in PowerShell using single quotes (see `.env.example`):
 
 ```powershell
-$env:DB_URL = 'jdbc:postgresql://your-neon-host/jobportal?sslmode=require'
-$env:DB_USERNAME = 'your-db-username'
+$env:DB_URL = 'jdbc:postgresql://aws-1-ap-northeast-1.pooler.supabase.com:5432/postgres?sslmode=require'
+$env:DB_USERNAME = 'postgres.PROJECTREF'
 $env:DB_PASSWORD = 'your-db-password'
 $env:CORS_ALLOWED_ORIGIN = 'http://localhost:5173'
 $env:JWT_SECRET = 'replace-with-a-random-string-at-least-32-bytes'
