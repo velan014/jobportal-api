@@ -7,6 +7,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -19,18 +21,23 @@ import java.util.Locale;
 @Component
 public class AdminSeeder implements ApplicationRunner {
 
+    private static final int PROD_MIN_PASSWORD_LENGTH = 12;
+
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final Environment environment;
     private final String adminEmail;
     private final String adminPassword;
 
     public AdminSeeder(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
+            Environment environment,
             @Value("${app.admin-seed.email:}") String adminEmail,
             @Value("${app.admin-seed.password:}") String adminPassword) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.environment = environment;
         this.adminEmail = adminEmail;
         this.adminPassword = adminPassword;
     }
@@ -38,6 +45,12 @@ public class AdminSeeder implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         if (adminEmail == null || adminEmail.isBlank() || adminPassword == null || adminPassword.isBlank()) {
+            return;
+        }
+        if (environment.acceptsProfiles(Profiles.of("prod"))
+                && adminPassword.length() < PROD_MIN_PASSWORD_LENGTH) {
+            log.warn("Skipping initial ADMIN seed in prod profile: ADMIN_SEED_PASSWORD must be at least {} characters",
+                    PROD_MIN_PASSWORD_LENGTH);
             return;
         }
         if (userRepository.existsByRole(Role.ADMIN)) {
@@ -57,6 +70,6 @@ public class AdminSeeder implements ApplicationRunner {
                 .blocked(false)
                 .build();
         userRepository.save(admin);
-        log.info("Seeded initial ADMIN user for {}", normalizedEmail);
+        log.info("Seeded initial ADMIN account");
     }
 }
