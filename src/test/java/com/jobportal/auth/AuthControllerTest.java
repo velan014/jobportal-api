@@ -1,5 +1,6 @@
 package com.jobportal.auth;
 
+import com.jobportal.common.ApiError;
 import com.jobportal.common.BadRequestException;
 import com.jobportal.common.ConflictException;
 import com.jobportal.common.ForbiddenException;
@@ -30,6 +31,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -302,13 +304,14 @@ class AuthControllerTest {
 
     @Test
     void updateProfileWithValidTokenReturns200() throws Exception {
+        String ownResumeUrl = "https://proj.supabase.co/storage/v1/object/resumes/7/11111111-1111-1111-1111-111111111111.pdf";
         User updated = User.builder()
                 .id(7L)
                 .name("Alice Updated")
                 .email("alice@example.com")
                 .passwordHash("hash")
                 .role(Role.STUDENT)
-                .resumeUrl("https://cdn.example.com/resume.pdf")
+                .resumeUrl(ownResumeUrl)
                 .blocked(false)
                 .createdAt(Instant.parse("2026-12-01T10:00:00Z"))
                 .build();
@@ -317,7 +320,7 @@ class AuthControllerTest {
         when(userService.updateCurrentProfile(eq(7L), any(UpdateProfileRequest.class)))
                 .thenReturn(UserProfileResponse.from(updated));
 
-        UpdateProfileRequest request = new UpdateProfileRequest("Alice Updated", "https://cdn.example.com/resume.pdf");
+        UpdateProfileRequest request = new UpdateProfileRequest("Alice Updated", ownResumeUrl);
 
         mockMvc.perform(put("/api/users/me")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
@@ -325,6 +328,38 @@ class AuthControllerTest {
                         .content(jsonMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Alice Updated"))
-                .andExpect(jsonPath("$.resumeUrl").value("https://cdn.example.com/resume.pdf"));
+                .andExpect(jsonPath("$.resumeUrl").value(ownResumeUrl));
+    }
+
+    @Test
+    void updateProfileRejectsForeignResumeUrlWith400FieldError() throws Exception {
+        User active = User.builder()
+                .id(7L)
+                .name("Alice")
+                .email("alice@example.com")
+                .passwordHash("hash")
+                .role(Role.STUDENT)
+                .blocked(false)
+                .build();
+        String token = jwtService.generateToken(active);
+        when(userRepository.findById(7L)).thenReturn(Optional.of(active));
+        when(userService.updateCurrentProfile(eq(7L), any(UpdateProfileRequest.class)))
+                .thenThrow(new BadRequestException(
+                        "Validation failed",
+                        List.of(new ApiError.FieldError("resumeUrl", "must match your uploaded resume URL"))
+                ));
+
+        UpdateProfileRequest request = new UpdateProfileRequest(
+                "Alice Updated",
+                "https://proj.supabase.co/storage/v1/object/resumes/99/11111111-1111-1111-1111-111111111111.pdf"
+        );
+
+        mockMvc.perform(put("/api/users/me")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("resumeUrl"));
     }
 }

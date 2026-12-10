@@ -1,6 +1,7 @@
 package com.jobportal;
 
 import com.jobportal.company.CompanyRepository;
+import com.jobportal.file.StorageClient;
 import com.jobportal.job.JobRepository;
 import com.jobportal.user.UserRepository;
 import org.junit.jupiter.api.Test;
@@ -29,6 +30,9 @@ class JobPortalApplicationTests {
 
     @MockitoBean
     private JobRepository jobRepository;
+
+    @MockitoBean
+    private StorageClient storageClient;
 
     @Test
     void contextLoads() {

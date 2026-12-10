@@ -22,6 +22,9 @@ Local development database: PostgreSQL on Supabase (via the Session pooler, port
 | `JWT_EXPIRY_SECONDS` | Access token lifetime in seconds (defaults to `86400`). |
 | `ADMIN_SEED_EMAIL` | Optional email used by `AdminSeeder` to seed one admin account on startup. |
 | `ADMIN_SEED_PASSWORD` | Optional password for the seeded admin account (skipped silently if unset). |
+| `SUPABASE_URL` | Supabase project base URL for resume storage (optional at startup; required for file endpoints). |
+| `SUPABASE_SERVICE_KEY` | Supabase service role key used server-side for Storage API calls. |
+| `SUPABASE_RESUME_BUCKET` | Private Supabase Storage bucket name for resumes (defaults to `resumes`). |
 
 ## Setup and Run (Windows PowerShell)
 
@@ -40,6 +43,11 @@ $env:JWT_EXPIRY_SECONDS = '86400'
 # Optional: seeds one ADMIN user on startup if none exists
 $env:ADMIN_SEED_EMAIL = 'admin@jobportal.local'
 $env:ADMIN_SEED_PASSWORD = 'your-admin-password'
+
+# Optional at startup; required for resume file upload and signed-url endpoints
+$env:SUPABASE_URL = 'https://your-project-ref.supabase.co'
+$env:SUPABASE_SERVICE_KEY = 'your-supabase-service-role-key'
+$env:SUPABASE_RESUME_BUCKET = 'resumes'
 ```
 
 3. Build and run the application:

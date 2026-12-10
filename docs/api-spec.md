@@ -70,3 +70,5 @@ Status codes: 400 validation or malformed request; 401 missing, invalid or expir
 - Public job search (`GET /api/jobs`) also hides jobs whose deadline is before today (`Asia/Kolkata`).
 - `applicantCount` on `GET /api/recruiter/jobs` is deferred to module 8 (until the `Application` entity is added).
 - Approving a job via `PATCH /api/admin/jobs/{id}/approval` when its deadline has already passed (`deadline < today` in `Asia/Kolkata`) returns `409 Conflict` and leaves the job `PENDING`.
+- Added `GET /api/files/resume/signed-url?url=...` (authenticated): returns `{"signedUrl": "...", "expiresIn": 300}` (5-minute expiry) for the resume owner or `ADMIN` (`404` otherwise; owning recruiter access to applicants' resumes is deferred to module 8).
+- `PUT /api/users/me` enforces that any non-null `resumeUrl` matches the caller's own uploaded object URL (`<SUPABASE_URL>/storage/v1/object/<bucket>/<userId>/<uuid>.pdf`); `null` clears the resume.
