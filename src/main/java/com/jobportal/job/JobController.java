@@ -78,7 +78,7 @@ public class JobController {
 
     @GetMapping("/recruiter/jobs")
     @PreAuthorize("hasRole('RECRUITER')")
-    public PageResponse<JobResponse> getRecruiterJobs(
+    public PageResponse<RecruiterJobResponse> getRecruiterJobs(
             @AuthenticationPrincipal UserPrincipal principal,
             @RequestParam(required = false) JobStatus status,
             @RequestParam(defaultValue = "0") int page,

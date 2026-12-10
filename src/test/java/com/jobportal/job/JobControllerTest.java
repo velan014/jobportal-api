@@ -291,7 +291,23 @@ class JobControllerTest {
     @Test
     void getRecruiterJobsAsRecruiterReturns200() throws Exception {
         String token = tokenForUser(10L, Role.RECRUITER);
-        PageResponse<JobResponse> page = new PageResponse<>(List.of(sampleResponse(JobStatus.PENDING)), 0, 10, 1, 1);
+        RecruiterJobResponse recruiterJob = new RecruiterJobResponse(
+                50L,
+                "Backend Engineer",
+                "Build scalable REST APIs with Java and Spring.",
+                "Bengaluru",
+                JobType.FULL_TIME,
+                ExperienceLevel.JUNIOR,
+                new BigDecimal("80000.00"),
+                new BigDecimal("120000.00"),
+                LocalDate.of(2026, 12, 31),
+                JobStatus.PENDING,
+                null,
+                Instant.parse("2026-12-06T06:00:00Z"),
+                new JobResponse.CompanySummary(1L, "Acme Corp", "Bengaluru"),
+                3L
+        );
+        PageResponse<RecruiterJobResponse> page = new PageResponse<>(List.of(recruiterJob), 0, 10, 1, 1);
         when(jobService.getRecruiterJobs(10L, JobStatus.PENDING, 0, 10)).thenReturn(page);
 
         mockMvc.perform(get("/api/recruiter/jobs")
@@ -299,7 +315,8 @@ class JobControllerTest {
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].id").value(50L))
-                .andExpect(jsonPath("$.content[0].status").value("PENDING"));
+                .andExpect(jsonPath("$.content[0].status").value("PENDING"))
+                .andExpect(jsonPath("$.content[0].applicantCount").value(3));
     }
 
     private String tokenForUser(Long id, Role role) {

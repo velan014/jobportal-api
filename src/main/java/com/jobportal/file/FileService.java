@@ -1,5 +1,6 @@
 package com.jobportal.file;
 
+import com.jobportal.application.ApplicationRepository;
 import com.jobportal.common.BadRequestException;
 import com.jobportal.common.NotFoundException;
 import com.jobportal.common.PayloadTooLargeException;
@@ -29,14 +30,17 @@ public class FileService {
     private final StorageClient storageClient;
     private final StorageProperties storageProperties;
     private final ResumeUrlParser resumeUrlParser;
+    private final ApplicationRepository applicationRepository;
 
     public FileService(
             StorageClient storageClient,
             StorageProperties storageProperties,
-            ResumeUrlParser resumeUrlParser) {
+            ResumeUrlParser resumeUrlParser,
+            ApplicationRepository applicationRepository) {
         this.storageClient = storageClient;
         this.storageProperties = storageProperties;
         this.resumeUrlParser = resumeUrlParser;
+        this.applicationRepository = applicationRepository;
     }
 
     public ResumeUploadResponse uploadResume(Long userId, MultipartFile file) {
@@ -60,7 +64,9 @@ public class FileService {
                 .orElseThrow(() -> new BadRequestException("Invalid resume URL"));
 
         boolean authorized = Objects.equals(parsed.ownerId(), caller.getId())
-                || caller.getRole() == Role.ADMIN;
+                || caller.getRole() == Role.ADMIN
+                || (caller.getRole() == Role.RECRUITER
+                        && applicationRepository.existsByResumeUrlAndJobCompanyRecruiterId(url, caller.getId()));
         if (!authorized) {
             throw new NotFoundException("Resume not found");
         }

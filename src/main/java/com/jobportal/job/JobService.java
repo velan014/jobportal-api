@@ -1,5 +1,7 @@
 package com.jobportal.job;
 
+import com.jobportal.application.ApplicationRepository;
+import com.jobportal.application.JobApplicantCount;
 import com.jobportal.common.ApiError;
 import com.jobportal.common.BadRequestException;
 import com.jobportal.common.ConflictException;
@@ -22,8 +24,10 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Service handling public job search, job visibility rules, and recruiter job CRUD.
@@ -36,11 +40,17 @@ public class JobService {
 
     private final JobRepository jobRepository;
     private final CompanyRepository companyRepository;
+    private final ApplicationRepository applicationRepository;
     private final Clock clock;
 
-    public JobService(JobRepository jobRepository, CompanyRepository companyRepository, Clock clock) {
+    public JobService(
+            JobRepository jobRepository,
+            CompanyRepository companyRepository,
+            ApplicationRepository applicationRepository,
+            Clock clock) {
         this.jobRepository = jobRepository;
         this.companyRepository = companyRepository;
+        this.applicationRepository = applicationRepository;
         this.clock = clock;
     }
 
@@ -147,16 +157,30 @@ public class JobService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<JobResponse> getRecruiterJobs(Long recruiterId, JobStatus status, int page, int size) {
+    public PageResponse<RecruiterJobResponse> getRecruiterJobs(Long recruiterId, JobStatus status, int page, int size) {
         Pageable pageable = PageRequest.of(
                 validatePage(page),
                 normalizeSize(size),
-                Sort.by(Sort.Direction.DESC, "createdAt")
+                Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"))
         );
         Page<Job> jobs = status == null
                 ? jobRepository.findByCompanyRecruiterId(recruiterId, pageable)
                 : jobRepository.findByCompanyRecruiterIdAndStatus(recruiterId, status, pageable);
-        return PageResponse.from(jobs.map(JobResponse::from));
+
+        Map<Long, Long> applicantCounts = loadApplicantCounts(jobs.getContent());
+        Page<RecruiterJobResponse> mapped = jobs.map(
+                job -> RecruiterJobResponse.from(job, applicantCounts.getOrDefault(job.getId(), 0L))
+        );
+        return PageResponse.from(mapped);
+    }
+
+    private Map<Long, Long> loadApplicantCounts(List<Job> jobs) {
+        if (jobs.isEmpty()) {
+            return Map.of();
+        }
+        List<Long> jobIds = jobs.stream().map(Job::getId).toList();
+        return applicationRepository.countByJobIds(jobIds).stream()
+                .collect(Collectors.toMap(JobApplicantCount::jobId, JobApplicantCount::count));
     }
 
     private Job findJobWithCompanyOrThrow(Long jobId) {

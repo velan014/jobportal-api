@@ -1,5 +1,6 @@
 package com.jobportal.file;
 
+import com.jobportal.application.ApplicationRepository;
 import com.jobportal.common.BadGatewayException;
 import com.jobportal.common.BadRequestException;
 import com.jobportal.common.NotFoundException;
@@ -40,6 +41,9 @@ class FileServiceTest {
     @Mock
     private StorageClient storageClient;
 
+    @Mock
+    private ApplicationRepository applicationRepository;
+
     private StorageProperties properties;
     private ResumeUrlParser resumeUrlParser;
     private FileService fileService;
@@ -48,7 +52,7 @@ class FileServiceTest {
     void setUp() {
         properties = new StorageProperties(SUPABASE_URL, "test-service-key", BUCKET);
         resumeUrlParser = new ResumeUrlParser(properties);
-        fileService = new FileService(storageClient, properties, resumeUrlParser);
+        fileService = new FileService(storageClient, properties, resumeUrlParser, applicationRepository);
     }
 
     @Test
@@ -123,7 +127,9 @@ class FileServiceTest {
     @Test
     void missingStorageConfigThrowsServiceUnavailable() {
         StorageProperties unconfigured = new StorageProperties("", "", BUCKET);
-        FileService unconfiguredService = new FileService(storageClient, unconfigured, new ResumeUrlParser(unconfigured));
+        FileService unconfiguredService = new FileService(
+                storageClient, unconfigured, new ResumeUrlParser(unconfigured), applicationRepository
+        );
         MockMultipartFile file = new MockMultipartFile(
                 "file", "resume.pdf", MediaType.APPLICATION_PDF_VALUE, "%PDF-1.4".getBytes(StandardCharsets.UTF_8)
         );
@@ -171,14 +177,33 @@ class FileServiceTest {
     }
 
     @Test
+    void createSignedUrlAllowedForOwningRecruiterWhenApplicantSubmittedUrl() {
+        String objectPath = "7/" + VALID_UUID + ".pdf";
+        String objectUrl = SUPABASE_URL + "/storage/v1/object/resumes/" + objectPath;
+        String signedUrl = SUPABASE_URL + "/storage/v1/object/sign/resumes/" + objectPath + "?token=abc";
+        UserPrincipal recruiter = new UserPrincipal(9L, "rec@example.com", "h", Role.RECRUITER, false);
+
+        doReturn(true).when(applicationRepository)
+                .existsByResumeUrlAndJobCompanyRecruiterId(objectUrl, 9L);
+        doReturn(signedUrl).when(storageClient).createSignedUrl(objectPath, 300);
+
+        SignedUrlResponse response = fileService.createSignedUrl(recruiter, objectUrl);
+
+        assertThat(response.signedUrl()).isEqualTo(signedUrl);
+        assertThat(response.expiresIn()).isEqualTo(300);
+    }
+
+    @Test
     void createSignedUrlForAnotherUserThrowsNotFound() {
         String objectUrl = SUPABASE_URL + "/storage/v1/object/resumes/7/" + VALID_UUID + ".pdf";
         UserPrincipal otherStudent = new UserPrincipal(8L, "other@example.com", "h", Role.STUDENT, false);
-        UserPrincipal recruiter = new UserPrincipal(9L, "rec@example.com", "h", Role.RECRUITER, false);
+        UserPrincipal recruiterWithoutApplication = new UserPrincipal(9L, "rec@example.com", "h", Role.RECRUITER, false);
+        doReturn(false).when(applicationRepository)
+                .existsByResumeUrlAndJobCompanyRecruiterId(objectUrl, 9L);
 
         assertThatThrownBy(() -> fileService.createSignedUrl(otherStudent, objectUrl))
                 .isInstanceOf(NotFoundException.class);
-        assertThatThrownBy(() -> fileService.createSignedUrl(recruiter, objectUrl))
+        assertThatThrownBy(() -> fileService.createSignedUrl(recruiterWithoutApplication, objectUrl))
                 .isInstanceOf(NotFoundException.class);
     }
 

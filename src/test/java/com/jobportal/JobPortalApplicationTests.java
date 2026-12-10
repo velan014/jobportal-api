@@ -1,5 +1,6 @@
 package com.jobportal;
 
+import com.jobportal.application.ApplicationRepository;
 import com.jobportal.company.CompanyRepository;
 import com.jobportal.file.StorageClient;
 import com.jobportal.job.JobRepository;
@@ -33,6 +34,9 @@ class JobPortalApplicationTests {
 
     @MockitoBean
     private StorageClient storageClient;
+
+    @MockitoBean
+    private ApplicationRepository applicationRepository;
 
     @Test
     void contextLoads() {

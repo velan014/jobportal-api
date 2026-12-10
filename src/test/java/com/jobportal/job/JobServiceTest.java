@@ -1,5 +1,7 @@
 package com.jobportal.job;
 
+import com.jobportal.application.ApplicationRepository;
+import com.jobportal.application.JobApplicantCount;
 import com.jobportal.common.BadRequestException;
 import com.jobportal.common.ConflictException;
 import com.jobportal.common.NotFoundException;
@@ -37,6 +39,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -60,11 +63,14 @@ class JobServiceTest {
     @Mock
     private CompanyRepository companyRepository;
 
+    @Mock
+    private ApplicationRepository applicationRepository;
+
     private JobService jobService;
 
     @BeforeEach
     void setUp() {
-        jobService = new JobService(jobRepository, companyRepository, FIXED_CLOCK);
+        jobService = new JobService(jobRepository, companyRepository, applicationRepository, FIXED_CLOCK);
     }
 
     @Test
@@ -286,6 +292,27 @@ class JobServiceTest {
         verify(cb).like(titleLowerExpr, "%100\\%%", '\\');
         verify(cb).like(descriptionLowerExpr, "%100\\%%", '\\');
         verify(cb).greaterThanOrEqualTo(deadlinePath, TODAY);
+    }
+
+    @Test
+    void getRecruiterJobsPopulatesApplicantCountsFromOneGroupedQuery() {
+        Company company = company(1L, 10L);
+        Job jobWithApplicants = job(50L, company, JobStatus.OPEN, TODAY.plusDays(5));
+        Job jobWithoutApplicants = job(51L, company, JobStatus.PENDING, TODAY.plusDays(10));
+
+        doReturn(new PageImpl<>(List.of(jobWithApplicants, jobWithoutApplicants)))
+                .when(jobRepository).findByCompanyRecruiterId(eq(10L), any(Pageable.class));
+        doReturn(List.of(new JobApplicantCount(50L, 4L)))
+                .when(applicationRepository).countByJobIds(List.of(50L, 51L));
+
+        PageResponse<RecruiterJobResponse> page = jobService.getRecruiterJobs(10L, null, 0, 10);
+
+        assertThat(page.content()).hasSize(2);
+        assertThat(page.content().get(0).id()).isEqualTo(50L);
+        assertThat(page.content().get(0).applicantCount()).isEqualTo(4L);
+        assertThat(page.content().get(1).id()).isEqualTo(51L);
+        assertThat(page.content().get(1).applicantCount()).isZero();
+        verify(applicationRepository).countByJobIds(List.of(50L, 51L));
     }
 
     private Company company(Long companyId, Long recruiterId) {
