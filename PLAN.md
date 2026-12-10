@@ -17,9 +17,9 @@ Build order (one module per session, commit after each):
 6. [DONE] Admin approval of jobs
 7. [DONE] File upload (resume PDF to cloud storage)
 8. [DONE] Applications: apply, my applications, applicants, status change
-9. [TODO] Admin users and stats
-10. [TODO] Saved jobs (nice to have)
-11. [TODO] Tests, Swagger, Dockerfile, CI
+9. [DONE] Production hardening, Docker, and CI
+10. [TODO] Deployment (Render Dockerfile build, environment variables, /actuator/health verification)
+11. [TODO] Nice-to-have: admin users, stats, and saved jobs
 
 ## Decisions log
 - One 24-hour access token with no refresh tokens.

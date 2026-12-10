@@ -1,13 +1,54 @@
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  forward-headers-strategy: framework
+  tomcat:
+    max-swallow-size: 6MB
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+
 spring:
+  main:
+    banner-mode: off
+  datasource:
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+      connection-timeout: 20000
   jpa:
+    open-in-view: false
     show-sql: false
+    hibernate:
+      ddl-auto: validate
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
 
 management:
+  endpoints:
+    web:
+      exposure:
+        include: health
   endpoint:
     health:
       show-details: never
 
-server:
-  error:
-    include-stacktrace: never
-    include-message: never
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
+
+app:
+  cors:
+    allowed-origin: ${CORS_ALLOWED_ORIGIN:}
+
+logging:
+  level:
+    root: INFO
+    com.jobportal: INFO
+    org.hibernate.SQL: OFF
+    org.hibernate.orm.jdbc.bind: OFF
